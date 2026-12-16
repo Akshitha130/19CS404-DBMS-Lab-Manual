@@ -314,6 +314,11 @@ INSERT INTO Products (Name, Category, Price, Stock) VALUES
 <img width="1287" height="480" alt="image" src="https://github.com/user-attachments/assets/762c0f56-0776-45f0-a5cd-d195be57f02a" />
 
 
+## GRADE
+
+<img width="1382" height="91" alt="image" src="https://github.com/user-attachments/assets/61159413-2326-433e-a97b-ecca8b3a9d8c" />
+
+
 
 ## RESULT
 Thus, the SQL queries to implement different types of constraints and DDL commands have been executed successfully.
