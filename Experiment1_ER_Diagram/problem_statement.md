@@ -22,32 +22,55 @@ FlexiFit Gym wants a database to manage its members, trainers, and fitness progr
 - Payments tracked for memberships and sessions.
 
 ### ER Diagram:
-*Paste or attach your diagram here*  
-![ER Diagram](er_diagram_fitness.png)
+
+
+<img width="1265" height="802" alt="image" src="https://github.com/user-attachments/assets/87dd81b7-3b17-493f-85fe-e4ec6c519157" />
+
+
 
 ### Entities and Attributes
 
+
 | Entity | Attributes (PK, FK) | Notes |
-|--------|--------------------|-------|
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
+|--------|----------------------|-------|
+| **Member** | **MemberID (PK)**, Name, Phone | Stores library member details. |
+| **Book** | **BookID (PK)**, Title, ISBN, CategoryID (FK) | Stores books available in the library. |
+| **Category** | **CategoryID (PK)**, CategoryName, Description | Classifies books into categories. |
+| **Loan** | **LoanID (PK)**, MemberID (FK), BookID (FK), LoanDate, DueDate, ReturnDate | Tracks borrowed books. |
+| **Fine** | **FineID (PK)**, LoanID (FK), Amount, Status | Records overdue fines. |
+| **Event** | **EventID (PK)**, EventName, EventDate | Stores library event details. |
+| **Speaker** | **SpeakerID (PK)**, Name, Specialization | Stores event speaker details. |
+| **EventRegistration** | **RegID (PK)**, MemberID (FK), EventID (FK), RegDate | Records member registrations for events. |
+| **Room** | **RoomID (PK)**, RoomName, Capacity | Stores study/event room details. |
+| **RoomBooking** | **BookingID (PK)**, RoomID (FK), BookingDate, Purpose | Tracks room bookings. |
+
+
 
 ### Relationships and Constraints
 
+
 | Relationship | Cardinality | Participation | Notes |
 |--------------|------------|---------------|-------|
-|              |            |               |       |
-|              |            |               |       |
-|              |            |               |       |
+| Customer → Reservation | 1 : M | Total (Reservation), Partial (Customer) | A customer can have multiple reservations. |
+| Table → Reservation | 1 : M | Partial | A table can be reserved multiple times on different dates/times. |
+| Waiter → Reservation | 1 : M | Partial | One waiter can serve multiple reservations. |
+| Reservation → FoodOrder | 1 : M | Total (FoodOrder) | Each food order belongs to one reservation. |
+| FoodOrder → OrderItem | 1 : M | Total (OrderItem) | Each order consists of one or more order items. |
+| Dish → OrderItem | 1 : M | Partial | A dish can appear in many order items. |
+| DishCategory → Dish | 1 : M | Partial | Each dish belongs to one category. |
+| Reservation → Bill | 1 : 1 | Total | Every reservation generates exactly one bill. |
+
+
+
 
 ### Assumptions
-- 
-- 
-- 
-
+- A reservation is associated with exactly one customer, one table, and one waiter.
+- Walk-in customers are also recorded as reservations with `ReservationType = Walk-in`.
+- A reservation may contain multiple food orders.
+- Each food order contains one or more order items.
+- Each dish belongs to exactly one category.
+- Every reservation generates exactly one bill after service.
+- Service charges are included in the final bill.
 ---
 
 # Scenario B: City Library Event & Book Lending System
@@ -64,31 +87,49 @@ The Central Library wants to manage book lending and cultural events.
 - Overdue fines apply for late returns.
 
 ### ER Diagram:
-*Paste or attach your diagram here*  
-![ER Diagram](er_diagram_library.png)
+
+
+<img width="1247" height="817" alt="image" src="https://github.com/user-attachments/assets/31810922-c761-4199-bd37-d5b1e30bff1d" />
+
 
 ### Entities and Attributes
-
 | Entity | Attributes (PK, FK) | Notes |
-|--------|--------------------|-------|
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
+|--------|----------------------|-------|
+| **Member** | **MemberID (PK)**, Name, Phone | Stores library member details. |
+| **Book** | **BookID (PK)**, Title, ISBN, CategoryID (FK) | Stores books available in the library. |
+| **Category** | **CategoryID (PK)**, CategoryName, Description | Classifies books into categories. |
+| **Loan** | **LoanID (PK)**, MemberID (FK), BookID (FK), LoanDate, DueDate, ReturnDate | Tracks borrowed books. |
+| **Fine** | **FineID (PK)**, LoanID (FK), Amount, Status | Records overdue fines. |
+| **Event** | **EventID (PK)**, EventName, EventDate | Stores library event details. |
+| **Speaker** | **SpeakerID (PK)**, Name, Specialization | Stores event speaker details. |
+| **EventRegistration** | **RegID (PK)**, MemberID (FK), EventID (FK), RegDate | Records member registrations for events. |
+| **Room** | **RoomID (PK)**, RoomName, Capacity | Stores study/event room details. |
+| **RoomBooking** | **BookingID (PK)**, RoomID (FK), BookingDate, Purpose | Tracks room bookings. |
+
+
 
 ### Relationships and Constraints
 
 | Relationship | Cardinality | Participation | Notes |
 |--------------|------------|---------------|-------|
-|              |            |               |       |
-|              |            |               |       |
-|              |            |               |       |
+| Member → Loan | 1 : M | Total (Loan) | A member can borrow multiple books. |
+| Book → Loan | 1 : M | Partial | A book may be borrowed multiple times over its lifetime. |
+| Loan → Fine | 1 : 0..1 | Partial | A fine exists only for overdue loans. |
+| Category → Book | 1 : M | Partial | Each category contains multiple books. |
+| Event → EventRegistration | 1 : M | Total (EventRegistration) | Members register for events. |
+| Member → EventRegistration | 1 : M | Partial | A member can register for multiple events. |
+| Event → Speaker | M : N | Partial | Events may have multiple speakers and speakers may participate in multiple events. |
+| Room → RoomBooking | 1 : M | Partial | Rooms can be booked multiple times. |
+
+
 
 ### Assumptions
-- 
-- 
-- 
+- Each book belongs to one category.
+- A fine is generated only when the return date exceeds the due date.
+- Members can register for multiple events.
+- Rooms may be booked either for events or study purposes.
+- A speaker can participate in multiple events.
+
 
 ---
 
@@ -106,31 +147,57 @@ A popular restaurant wants to manage reservations, orders, and billing.
 - Waiters assigned to serve reservations.
 
 ### ER Diagram:
-*Paste or attach your diagram here*  
-![ER Diagram](er_diagram_restaurant.png)
+
+
+<img width="1237" height="802" alt="image" src="https://github.com/user-attachments/assets/44b7508a-48aa-43a2-9716-0e802617ce9a" />
+
+
 
 ### Entities and Attributes
 
+
+
 | Entity | Attributes (PK, FK) | Notes |
-|--------|--------------------|-------|
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
+|--------|----------------------|-------|
+| **Customer** | **CustomerID (PK)**, CustomerName, Phone, Email | Stores customer information. |
+| **Table** | **TableID (PK)**, TableNumber, Capacity, Status | Represents restaurant tables. |
+| **Waiter** | **WaiterID (PK)**, WaiterName, Phone | Stores waiter details. |
+| **Reservation** | **ReservationID (PK)**, CustomerID (FK), TableID (FK), WaiterID (FK), ReservationDate, ReservationTime, NumberOfGuests, ReservationType | Represents table reservations or walk-in customers. |
+| **FoodOrder** | **OrderID (PK)**, ReservationID (FK), OrderTime | Stores orders placed for a reservation. |
+| **OrderItem** | **OrderItemID (PK)**, OrderID (FK), DishID (FK), Quantity, SubTotal | Represents individual dishes in an order. |
+| **Dish** | **DishID (PK)**, DishName, Price, CategoryID (FK) | Stores menu items. |
+| **DishCategory** | **CategoryID (PK)**, CategoryName | Categorizes dishes (Starter, Main Course, Dessert). |
+| **Bill** | **BillID (PK)**, ReservationID (FK), FoodAmount, ServiceCharge, TotalAmount, PaymentStatus | Stores billing information for each reservation. |
+
+
 
 ### Relationships and Constraints
 
+
 | Relationship | Cardinality | Participation | Notes |
 |--------------|------------|---------------|-------|
-|              |            |               |       |
-|              |            |               |       |
-|              |            |               |       |
+| Customer → Reservation | 1 : M | Total (Reservation), Partial (Customer) | A customer can have multiple reservations. |
+| Table → Reservation | 1 : M | Partial | A table can be reserved multiple times on different dates/times. |
+| Waiter → Reservation | 1 : M | Partial | One waiter can serve multiple reservations. |
+| Reservation → FoodOrder | 1 : M | Total (FoodOrder) | Each food order belongs to one reservation. |
+| FoodOrder → OrderItem | 1 : M | Total (OrderItem) | Each order consists of one or more order items. |
+| Dish → OrderItem | 1 : M | Partial | A dish can appear in many order items. |
+| DishCategory → Dish | 1 : M | Partial | Each dish belongs to one category. |
+| Reservation → Bill | 1 : 1 | Total | Every reservation generates exactly one bill. |
+
+
 
 ### Assumptions
-- 
-- 
-- 
+
+
+- A reservation is associated with exactly one customer, one table, and one waiter.
+- Walk-in customers are also recorded as reservations with `ReservationType = Walk-in`.
+- A reservation may contain multiple food orders.
+- Each food order contains one or more order items.
+- Each dish belongs to exactly one category.
+- Every reservation generates exactly one bill after service.
+- Service charges are included in the final bill.
+
 
 ---
 
